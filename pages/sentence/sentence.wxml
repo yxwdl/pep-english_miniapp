@@ -7,12 +7,12 @@
       <view class="section-title">💬 句型练习</view>
       <view class="section-sub">选词填空 · 英汉互译 · 连词成句</view>
       <view class="grid-2">
-        <button wx:for="{{units}}" wx:key="id"
-                class="btn btn-outline unit-btn"
+        <view wx:for="{{units}}" wx:key="id"
+                class="unit-btn"
                 bindtap="selectUnit" data-unit="{{item.id}}">
-          Unit {{item.id}}
+          <text class="unit-num">Unit {{item.id}}</text>
           <text class="unit-sub">{{item.name}}</text>
-        </button>
+        </view>
       </view>
     </view>
   </view>
@@ -21,6 +21,10 @@
   <view wx:if="{{phase === 'quiz'}}">
     <view class="card">
       <view class="quiz-header">
+        <view class="quiz-top-row">
+          <view class="quiz-back" catchtap="backToSelect">✕ 退出</view>
+          <text class="quiz-score">✅{{correctCount}} ❌{{wrongCount}}</text>
+        </view>
         <text class="quiz-title">Unit {{currentUnit}}</text>
         <text class="quiz-mode">{{modeLabel}}</text>
       </view>
@@ -66,25 +70,27 @@
 
         <!-- 答案区 -->
         <view class="answer-zone">
-          <view wx:for="{{placedWords}}" wx:key="index"
+          <view wx:for="{{placedWords}}" wx:key="poolIdx"
                 class="word-chip placed" bindtap="removeWord" data-index="{{index}}">
             {{item.word}}
           </view>
-          <text wx:if="{{placedWords.length === 0}}" class="placeholder-text">点击下方单词排列</text>
+          <text wx:if="{{placedWords.length === 0}}" class="placeholder-text">👆 点击下方单词添加到此处</text>
         </view>
+        <view wx:if="{{placedWords.length > 0}}" class="order-hint">💡 点上方单词可撤回，或点下方「清空」重来</view>
 
         <!-- 单词池 -->
         <view class="word-chips">
-          <view wx:for="{{wordPool}}" wx:key="index"
+          <view wx:for="{{wordPool}}" wx:key="word"
                 class="word-chip {{item.used ? 'selected' : ''}}"
                 bindtap="pickWord" data-index="{{index}}">
             {{item.word}}
           </view>
         </view>
 
-        <!-- 提交按钮 -->
+        <!-- 操作按钮 -->
         <view class="action-row" wx:if="{{!answered}}">
-          <button class="btn btn-primary" bindtap="submitOrder" disabled="{{placedWords.length === 0}}">确认提交</button>
+          <button wx:if="{{placedWords.length > 0}}" class="btn btn-outline btn-small" bindtap="clearPlaced">🔄 清空</button>
+          <button class="btn btn-primary" bindtap="submitOrder" disabled="{{placedWords.length === 0}}">✅ 确认提交</button>
         </view>
       </view>
 
@@ -94,6 +100,7 @@
       </view>
 
       <view class="action-row">
+        <button wx:if="{{currentIndex > 0}}" class="btn btn-outline btn-small" bindtap="prevSentence">← 上一题</button>
         <button wx:if="{{!answered}}" class="btn btn-outline btn-small" bindtap="showSentAnswer">显示答案</button>
         <button wx:if="{{answered}}" class="btn btn-primary" bindtap="nextSentence">下一题 →</button>
       </view>

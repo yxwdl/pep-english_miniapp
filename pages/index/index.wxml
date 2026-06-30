@@ -23,7 +23,6 @@
 </view>
 
 <view class="container">
-  <!-- 学习模块 -->
   <view class="section-title">📚 选择学习模块</view>
 
   <view class="reset-row">
@@ -63,12 +62,5 @@
     </view>
   </view>
 
-  <!-- 快速进入单元 -->
-  <view class="section-title" style="margin-top:24rpx">📘 快速进入单元</view>
-  <view class="grid-3">
-    <view class="unit-card" wx:for="{{units}}" wx:key="id" bindtap="goUnitVocab" data-unit="{{item.id}}">
-      <text class="title">Unit {{item.id}}</text>
-      <text class="desc">{{item.name}}</text>
-    </view>
-  </view>
 </view>
+

@@ -18,7 +18,11 @@ function getErrors() {
  * 保存错题列表
  */
 function saveErrors(errors) {
-  wx.setStorageSync(ERROR_KEY, errors);
+  try {
+    wx.setStorageSync(ERROR_KEY, errors);
+  } catch (e) {
+    console.error('保存错题失败', e);
+  }
 }
 
 /**
@@ -106,11 +110,9 @@ function getErrorCount() {
 
 module.exports = {
   getErrors,
-  saveErrors,
   addError,
   removeError,
   removeErrorByIndex,
   clearErrors,
-  getErrorsByUnit,
   getErrorCount
 };

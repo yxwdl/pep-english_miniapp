@@ -1,0 +1,79 @@
+.section-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #5b3cc4;
+  text-align: center;
+  margin-bottom: 10rpx;
+}
+.section-sub {
+  text-align: center;
+  color: #888;
+  font-size: 24rpx;
+}
+
+.progress-card {
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 24rpx;
+  margin-bottom: 16rpx;
+  box-shadow: 0 4rpx 14rpx rgba(0,0,0,0.06);
+}
+.progress-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12rpx;
+  margin-bottom: 16rpx;
+}
+.progress-unit {
+  font-size: 26rpx;
+  font-weight: bold;
+  color: #5b3cc4;
+}
+.progress-name {
+  font-size: 22rpx;
+  color: #888;
+}
+.progress-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+.progress-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+.progress-label {
+  font-size: 22rpx;
+  color: #666;
+  width: 90rpx;
+}
+.mini-bar {
+  flex: 1;
+  height: 14rpx;
+  background: #e8e8e8;
+  border-radius: 7rpx;
+  overflow: hidden;
+}
+.mini-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #667eea, #764ba2);
+  border-radius: 7rpx;
+  transition: width 0.5s;
+}
+.mini-fill.sentence {
+  background: linear-gradient(90deg, #11998e, #38ef7d);
+}
+.mini-fill.test {
+  background: linear-gradient(90deg, #f093fb, #f5576c);
+}
+.mini-fill.phonics {
+  background: linear-gradient(90deg, #f5af19, #f12711);
+}
+.progress-val {
+  font-size: 22rpx;
+  font-weight: bold;
+  color: #5b3cc4;
+  width: 56rpx;
+  text-align: right;
+}

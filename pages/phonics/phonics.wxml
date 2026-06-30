@@ -7,12 +7,12 @@
     <view class="section-sub">7个发音组合：ar · er · or · ir · ur · air · ear</view>
 
     <view class="grid-2">
-      <button wx:for="{{phonicsList}}" wx:key="key"
-              class="btn btn-outline phonics-btn"
+      <view wx:for="{{phonicsList}}" wx:key="key"
+              class="phonics-btn"
               bindtap="startSingle" data-key="{{item.key}}">
         <text class="phonics-key">{{item.key}}</text>
         <text class="phonics-sound">{{item.sound}}</text>
-      </button>
+      </view>
     </view>
 
     <view class="all-btn-row">
@@ -23,10 +23,17 @@
   <!-- 练习中 -->
   <view wx:if="{{phase === 'quiz'}}" class="card">
     <view class="quiz-header">
+      <view class="quiz-top-row">
+        <view class="quiz-back" catchtap="backToSelect">✕ 退出</view>
+        <text class="quiz-score">✅{{correctCount}}</text>
+      </view>
       <text class="quiz-title">{{quizTitle}}</text>
     </view>
 
-    <!-- 只在答题阶段显示进度 -->
+    <!-- 进度条 -->
+    <view class="progress-bar">
+      <view class="progress-fill" style="width:{{progress}}%"></view>
+    </view>
     <view wx:if="{{currentIndex < totalCount}}" class="progress-text">
       第 {{currentIndex + 1}}/{{totalCount}} 题
     </view>
@@ -48,12 +55,15 @@
     </view>
 
     <view class="action-row">
+      <button wx:if="{{currentIndex > 0}}" class="btn btn-outline btn-small" bindtap="prevPhonicsQ">← 上一题</button>
       <button wx:if="{{!answered && currentIndex < totalCount}}" class="btn btn-outline btn-small" bindtap="showPhonicsAnswer">💡 显示答案</button>
       <button wx:if="{{answered && currentIndex < totalCount}}" class="btn btn-primary" bindtap="nextPhonicsQ">下一题 →</button>
     </view>
+  </view>
 
-    <!-- 完成 -->
-    <view wx:if="{{currentIndex >= totalCount && totalCount > 0}}" class="congrats">
+  <!-- 完成 -->
+  <view wx:if="{{phase === 'result'}}" class="card">
+    <view class="congrats">
       <view class="big">{{pct >= 80 ? '🎉' : '📚'}}</view>
       <text class="title">语音练习完成！</text>
       <view class="score-display">{{correctCount}}/{{totalCount}} ({{pct}}%)</view>

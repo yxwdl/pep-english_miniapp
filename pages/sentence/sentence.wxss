@@ -15,13 +15,33 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 24rpx 16rpx;
+  justify-content: center;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  border-radius: 20rpx;
+  padding: 28rpx 10rpx;
   font-size: 28rpx;
+  font-weight: bold;
   line-height: 1.4;
+  min-height: 90rpx;
+  box-sizing: border-box;
+  overflow: hidden;
+  margin: 0;
+}
+.unit-num {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #fff;
 }
 .unit-sub {
   font-size: 20rpx;
   font-weight: normal;
+  opacity: 0.85;
+  color: #fff;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .quiz-header {
@@ -78,6 +98,12 @@
 .placeholder-text {
   color: #ccc;
   font-size: 26rpx;
+}
+.order-hint {
+  text-align: center;
+  color: #999;
+  font-size: 22rpx;
+  margin-top: 8rpx;
 }
 
 /* 结果 */

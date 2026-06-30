@@ -1,5 +1,13 @@
 const app = getApp();
-const { PHONICS, shuffle, pickRandom } = require('../../utils/data');
+const { PHONICS, UNIT_PHONICS, shuffle, pickRandom } = require('../../utils/data');
+const { addError } = require('../../utils/storage');
+
+// 发音 → 单元 反向映射
+const PHONIC_TO_UNIT = {};
+for (const [unit, keys] of Object.entries(UNIT_PHONICS)) {
+  const arr = Array.isArray(keys) ? keys : [keys];
+  arr.forEach(k => { PHONIC_TO_UNIT[k] = parseInt(unit); });
+}
 
 Page({
   data: {
@@ -24,6 +32,26 @@ Page({
   _questions: [],
   _correct: '',
   _currentKey: null,
+  _answeredCount: 0,
+  _answers: [],
+  _currentWasCorrect: false,
+
+  saveInterim() {
+    const total = this._questions.length;
+    if (total === 0) return;
+    const answered = this._answers.filter(a => a !== null).length;
+    const pct = Math.round(answered / total * 100);
+    const unit = PHONIC_TO_UNIT[this._currentKey];
+    if (unit) {
+      app.saveProgress('phonics', unit, {
+        correct: this.data.correctCount,
+        answered,
+        total,
+        pct,
+        completedAt: Date.now()
+      });
+    }
+  },
 
   onLoad() {
     const phonicsList = Object.entries(PHONICS).map(([key, val]) => ({
@@ -94,6 +122,8 @@ Page({
 
   startQuiz(questions, title) {
     this._questions = questions;
+    this._answeredCount = 0;
+    this._answers = new Array(questions.length).fill(null);
     this.setData({
       phase: 'quiz',
       quizTitle: title,
@@ -113,42 +143,79 @@ Page({
 
     const q = this._questions[this.data.currentIndex];
     this._correct = q.correct;
+    const prev = this._answers[this.data.currentIndex];
 
-    this.setData({
-      qText: q.q,
-      options: q.options.map(o => ({ text: o, status: '' })),
-      answered: false,
-      showFeedback: false,
-      feedbackClass: '',
-      feedbackText: ''
-    });
+    if (prev) {
+      this._currentWasCorrect = prev.wasCorrect;
+      const options = q.options.map(o => {
+        if (o === prev.selected && prev.wasCorrect) return { text: o, status: 'correct' };
+        if (o === prev.selected && !prev.wasCorrect) return { text: o, status: 'wrong' };
+        return { text: o, status: '' };
+      });
+      this.setData({
+        qText: q.q,
+        options,
+        answered: true,
+        showFeedback: false,
+        feedbackClass: '',
+        feedbackText: '',
+        progress: Math.round(this.data.currentIndex / this.data.totalCount * 100)
+      });
+    } else {
+      this._currentWasCorrect = false;
+      this.setData({
+        qText: q.q,
+        options: q.options.map(o => ({ text: o, status: '' })),
+        answered: false,
+        showFeedback: false,
+        feedbackClass: '',
+        feedbackText: '',
+        progress: Math.round(this.data.currentIndex / this.data.totalCount * 100)
+      });
+    }
   },
 
   checkAnswer(e) {
-    if (this.data.answered) return;
     const selected = e.currentTarget.dataset.text;
     const correct = this._correct;
+    const isCorrect = selected === correct;
+    const wasAnswered = this.data.answered;
 
+    // 答错只标红错误选项，不透露正确答案
     const options = this.data.options.map(opt => {
-      if (opt.text === selected && selected !== correct) return { ...opt, status: 'wrong' };
-      if (opt.text === correct) return { ...opt, status: 'correct' };
+      if (opt.text === selected && !isCorrect) return { ...opt, status: 'wrong' };
+      if (opt.text === correct && isCorrect) return { ...opt, status: 'correct' };
       return { ...opt, status: '' };
     });
 
-    if (selected === correct) {
-      this.setData({
-        options, answered: true, showFeedback: true,
-        feedbackClass: 'correct', feedbackText: '✅ 正确！',
-        correctCount: this.data.correctCount + 1
-      });
-      app.addCorrect();
+    let correctCount = this.data.correctCount;
+    if (wasAnswered) {
+      if (this._currentWasCorrect && !isCorrect) correctCount--;
+      if (!this._currentWasCorrect && isCorrect) correctCount++;
     } else {
-      this.setData({
-        options, answered: true, showFeedback: true,
-        feedbackClass: 'wrong', feedbackText: `❌ 正确答案：${correct}`,
-      });
-      app.addWrong();
+      if (isCorrect) correctCount++;
     }
+
+    // 保存答题记录
+    this._answers[this.data.currentIndex] = { selected, wasCorrect: isCorrect };
+    this._currentWasCorrect = isCorrect;
+
+    this.setData({
+      options, answered: true, showFeedback: true,
+      feedbackClass: isCorrect ? 'correct' : 'wrong',
+      feedbackText: isCorrect ? '✅ 正确！' : '❌ 回答错误',
+      correctCount
+    });
+
+    if (!wasAnswered) {
+      if (isCorrect) app.addCorrect();
+      else {
+        app.addWrong();
+        const unit = PHONIC_TO_UNIT[this._currentKey] || 0;
+        addError({ q: this.data.qText, a: correct, type: 'phonics', unit });
+      }
+    }
+    this.saveInterim();
   },
 
   showPhonicsAnswer() {
@@ -160,11 +227,18 @@ Page({
       return { ...opt, status: '' };
     });
 
+    // 保存到 _answers 以便回看
+    this._answers[this.data.currentIndex] = { selected: '', wasCorrect: false };
+    this._currentWasCorrect = false;
+
     this.setData({
       options, answered: true, showFeedback: true,
       feedbackClass: 'wrong', feedbackText: `💡 正确答案：${correct}`
     });
     app.addWrong();
+    const unit = PHONIC_TO_UNIT[this._currentKey] || 0;
+    addError({ q: this.data.qText, a: correct, type: 'phonics', unit });
+    this.saveInterim();
   },
 
   nextPhonicsQ() {
@@ -172,13 +246,25 @@ Page({
     this.showQuestion();
   },
 
+  prevPhonicsQ() {
+    if (this.data.currentIndex <= 0) return;
+    this.setData({ currentIndex: this.data.currentIndex - 1 });
+    this.showQuestion();
+  },
+
   finishQuiz() {
     const total = this._questions.length;
+    if (total === 0) {
+      this.setData({ pct: 0, currentIndex: 0 });
+      return;
+    }
     const pct = Math.round(this.data.correctCount / total * 100);
 
     this.setData({
+      phase: 'result',
       pct,
-      currentIndex: total // 触发完成显示
+      totalCount: total,
+      currentIndex: total
     });
 
     app.addHistory({
@@ -199,6 +285,6 @@ Page({
   },
 
   backToSelect() {
-    this.setData({ phase: 'select' });
+    this.setData({ phase: 'select', currentIndex: 0, correctCount: 0 });
   }
 });

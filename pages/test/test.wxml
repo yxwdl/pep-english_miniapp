@@ -7,12 +7,12 @@
       <view class="section-title">📋 单元测试</view>
       <view class="section-sub">综合检测 · 限时10分钟</view>
       <view class="grid-2">
-        <button wx:for="{{units}}" wx:key="id"
-                class="btn btn-outline unit-btn"
+        <view wx:for="{{units}}" wx:key="id"
+                class="unit-btn"
                 bindtap="selectUnit" data-unit="{{item.id}}">
-          Unit {{item.id}}
+          <text class="unit-num">Unit {{item.id}}</text>
           <text class="unit-sub">{{item.name}}</text>
-        </button>
+        </view>
       </view>
     </view>
   </view>
@@ -21,6 +21,10 @@
   <view wx:if="{{phase === 'quiz'}}">
     <view class="card">
       <view class="quiz-header">
+        <view class="quiz-top-row">
+          <view class="quiz-back" catchtap="backToSelect">✕ 退出</view>
+          <text class="quiz-score">✅{{correctCount}}</text>
+        </view>
         <text class="quiz-title">Unit {{currentUnit}}: {{unitName}}</text>
         <text class="quiz-mode">共 {{totalCount}} 题</text>
       </view>
@@ -52,6 +56,7 @@
       </view>
 
       <view class="action-row">
+        <button wx:if="{{currentIndex > 0}}" class="btn btn-outline btn-small" bindtap="prevTestQ">← 上一题</button>
         <button wx:if="{{!answered}}" class="btn btn-outline btn-small" bindtap="showTestAnswer">💡 显示答案</button>
         <button wx:if="{{answered}}" class="btn btn-primary" bindtap="nextTestQ">下一题 →</button>
       </view>

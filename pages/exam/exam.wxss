@@ -72,3 +72,27 @@
   font-size: 24rpx;
   margin: 16rpx 0;
 }
+
+/* 等级表格 */
+.result-table {
+  margin: 20rpx 0;
+  font-size: 24rpx;
+}
+.table-row {
+  display: flex;
+  border-bottom: 2rpx solid #e0ddf5;
+}
+.table-header {
+  background: #f0edff;
+  font-weight: bold;
+  color: #5b3cc4;
+  border-radius: 12rpx 12rpx 0 0;
+}
+.table-cell {
+  flex: 1;
+  padding: 16rpx;
+  text-align: center;
+}
+.highlight {
+  background: #d4fceb;
+}

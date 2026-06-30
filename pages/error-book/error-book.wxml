@@ -36,7 +36,7 @@
           </view>
         </view>
         <view class="error-actions">
-          <button class="btn btn-outline btn-small" bindtap="deleteOne" data-index="{{err._globalIndex}}">🗑 删除</button>
+          <button class="btn btn-outline btn-small" bindtap="deleteOne" data-q="{{err.q}}" data-a="{{err.a}}" data-type="{{err.type}}">🗑 删除</button>
         </view>
       </view>
     </view>

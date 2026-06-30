@@ -1,0 +1,36 @@
+<!-- 学习进度 -->
+<view class="container">
+  <view class="card">
+    <view class="section-title">📊 学习进度</view>
+    <view class="section-sub">各单元四级模块完成度</view>
+  </view>
+
+  <view wx:for="{{units}}" wx:key="id" class="progress-card">
+    <view class="progress-head">
+      <text class="progress-unit">Unit {{item.id}}</text>
+      <text class="progress-name">{{item.name}}</text>
+    </view>
+    <view class="progress-bars">
+      <view class="progress-row">
+        <text class="progress-label">📝单词</text>
+        <view class="mini-bar"><view class="mini-fill" style="width:{{item.vocabPct}}%"></view></view>
+        <text class="progress-val">{{item.vocabPct}}%</text>
+      </view>
+      <view class="progress-row">
+        <text class="progress-label">💬句型</text>
+        <view class="mini-bar"><view class="mini-fill sentence" style="width:{{item.sentPct}}%"></view></view>
+        <text class="progress-val">{{item.sentPct}}%</text>
+      </view>
+      <view class="progress-row">
+        <text class="progress-label">📋测试</text>
+        <view class="mini-bar"><view class="mini-fill test" style="width:{{item.testPct}}%"></view></view>
+        <text class="progress-val">{{item.testPct}}%</text>
+      </view>
+      <view class="progress-row">
+        <text class="progress-label">🔊语音</text>
+        <view class="mini-bar"><view class="mini-fill phonics" style="width:{{item.phonicPct}}%"></view></view>
+        <text class="progress-val">{{item.phonicPct}}%</text>
+      </view>
+    </view>
+  </view>
+</view>

@@ -17,6 +17,10 @@
   <view wx:if="{{phase === 'quiz'}}">
     <view class="card">
       <view class="quiz-header">
+        <view class="quiz-top-row">
+          <view class="quiz-back" catchtap="backToReady">✕ 退出</view>
+          <text class="quiz-score">✅{{correctCount}}</text>
+        </view>
         <text class="quiz-title">🏆 模拟考试进行中</text>
       </view>
 
@@ -45,6 +49,7 @@
       </view>
 
       <view class="action-row">
+        <button wx:if="{{currentIndex > 0}}" class="btn btn-outline btn-small" bindtap="prevQuestion">← 上一题</button>
         <button wx:if="{{answered}}" class="btn btn-primary" bindtap="nextQuestion">下一题 →</button>
       </view>
 

@@ -37,6 +37,22 @@ Page({
   _queue: [],
   _correct: '',
   _transitioning: false,
+  _answers: [],
+  _currentWasCorrect: false,
+
+  saveInterim() {
+    const answered = this.data.currentIndex + 1;
+    const total = this.data.totalCount;
+    const pct = total > 0 ? Math.round(answered / total * 100) : 0;
+    app.saveProgress('sentence', this.data.currentUnit, {
+      correct: this.data.correctCount,
+      wrong: this.data.wrongCount,
+      answered,
+      total,
+      pct,
+      completedAt: Date.now()
+    });
+  },
 
   onLoad(options) {
     const units = Object.entries(UNITS).map(([id, info]) => ({
@@ -82,6 +98,7 @@ Page({
       return true;
     });
     this._queue = unique;
+    this._answers = new Array(unique.length).fill(null);
     this.setData({
       phase: 'quiz',
       currentUnit: 0,
@@ -113,6 +130,7 @@ Page({
     sents = shuffle(sents);
 
     this._queue = sents;
+    this._answers = new Array(sents.length).fill(null);
     this.setData({
       phase: 'quiz',
       currentUnit: unit,
@@ -133,11 +151,79 @@ Page({
     }
 
     const q = this._queue[this.data.currentIndex];
-    const mode = Math.floor(Math.random() * 4);
+    // 回看已答题：恢复缓存的题目
+    if (q._cached) {
+      this.restoreCachedQuestion(q);
+      return;
+    }
 
+    const mode = Math.floor(Math.random() * 4);
     if (mode === 0) this.buildFillQuestion(q);
     else if (mode === 1 || mode === 2) this.buildMatchQuestion(q, mode);
     else this.buildOrderQuestion(q);
+  },
+
+  // 缓存当前题目状态（答题时调用）
+  cacheQuestion(q) {
+    q._cached = {
+      questionType: this.data.questionType,
+      modeLabel: this.data.modeLabel,
+      qHint: this.data.qHint,
+      qText: this.data.qText,
+      fillText: this.data.fillText,
+      matchLabel: this.data.matchLabel,
+      options: this.data.options,
+      allOptions: this.data.options ? this.data.options.map(o => ({ text: o.text })) : [],
+      wordPool: this.data.wordPool,
+      placedWords: this.data.placedWords,
+      userPlaced: this.data.placedWords ? [...this.data.placedWords] : [],
+      correct: this._correct
+    };
+  },
+
+  restoreCachedQuestion(q) {
+    const c = q._cached;
+    this._correct = c.correct;
+    const prev = this._answers[this.data.currentIndex];
+    this._currentWasCorrect = prev ? prev.wasCorrect : false;
+
+    if (c.questionType === 'fill' || c.questionType === 'match') {
+      // 选择题：打乱选项顺序
+      const allTexts = c.allOptions.map(o => o.text);
+      const shuffled = shuffle([...allTexts]).map(text => {
+        if (prev && text === prev.selected && prev.wasCorrect) return { text, status: 'correct' };
+        if (prev && text === prev.selected && !prev.wasCorrect) return { text, status: 'wrong' };
+        return { text, status: '' };
+      });
+      this.setData({
+        questionType: c.questionType, modeLabel: c.modeLabel,
+        qHint: c.qHint, qText: c.qText, fillText: c.fillText,
+        matchLabel: c.matchLabel, options: shuffled,
+        answered: !!prev, showFeedback: false,
+        feedbackClass: '', feedbackText: '',
+        progress: Math.round(this.data.currentIndex / this.data.totalCount * 100)
+      });
+    } else if (c.questionType === 'order') {
+      // 连词成句：显示用户原始输入而非正确答案
+      if (prev && c.userPlaced && c.userPlaced.length > 0) {
+        this.setData({
+          questionType: 'order', modeLabel: c.modeLabel, qHint: c.qHint,
+          placedWords: c.userPlaced,
+          wordPool: [],
+          answered: true, showFeedback: false,
+          feedbackClass: '', feedbackText: '',
+          progress: Math.round(this.data.currentIndex / this.data.totalCount * 100)
+        });
+      } else {
+        this.setData({
+          questionType: 'order', modeLabel: c.modeLabel, qHint: c.qHint,
+          placedWords: [], wordPool: c.wordPool || [],
+          answered: false, showFeedback: false,
+          feedbackClass: '', feedbackText: '',
+          progress: Math.round(this.data.currentIndex / this.data.totalCount * 100)
+        });
+      }
+    }
   },
 
   // 选词填空题
@@ -225,14 +311,16 @@ Page({
     const selected = e.currentTarget.dataset.text;
     const correct = this._correct;
     const q = this._queue[this.data.currentIndex];
+    const isCorrect = selected === correct;
 
+    // 答错只标红错误选项，不透露正确答案
     const options = this.data.options.map(opt => {
-      if (opt.text === selected && selected !== correct) return { ...opt, status: 'wrong' };
-      if (opt.text === correct) return { ...opt, status: 'correct' };
+      if (opt.text === selected && !isCorrect) return { ...opt, status: 'wrong' };
+      if (opt.text === correct && isCorrect) return { ...opt, status: 'correct' };
       return { ...opt, status: '' };
     });
 
-    this.evaluate(selected === correct, correct, q, options);
+    this.evaluate(isCorrect, correct, q, options);
   },
 
   // 匹配题：点击选项
@@ -241,14 +329,16 @@ Page({
     const selected = e.currentTarget.dataset.text;
     const correct = this._correct;
     const q = this._queue[this.data.currentIndex];
+    const isCorrect = selected === correct;
 
+    // 答错只标红错误选项，不透露正确答案
     const options = this.data.options.map(opt => {
-      if (opt.text === selected && selected !== correct) return { ...opt, status: 'wrong' };
-      if (opt.text === correct) return { ...opt, status: 'correct' };
+      if (opt.text === selected && !isCorrect) return { ...opt, status: 'wrong' };
+      if (opt.text === correct && isCorrect) return { ...opt, status: 'correct' };
       return { ...opt, status: '' };
     });
 
-    this.evaluate(selected === correct, correct, q, options);
+    this.evaluate(isCorrect, correct, q, options);
   },
 
   // 连词成句：选择单词
@@ -280,6 +370,13 @@ Page({
     this.setData({ wordPool: pool, placedWords: placed });
   },
 
+  // 连词成句：清空已选单词
+  clearPlaced() {
+    if (this.data.answered) return;
+    const pool = this.data.wordPool.map(w => ({ ...w, used: false }));
+    this.setData({ wordPool: pool, placedWords: [] });
+  },
+
   // 连词成句：提交判断
   submitOrder() {
     if (this.data.answered) return;
@@ -293,35 +390,52 @@ Page({
 
   // 通用评判
   evaluate(isCorrect, correct, q, options) {
-    if (isCorrect) {
-      const update = {
-        answered: true,
-        showFeedback: true,
-        feedbackClass: 'correct',
-        feedbackText: '✅ 正确！',
-        correctCount: this.data.correctCount + 1,
-        progress: Math.round((this.data.currentIndex + 1) / this.data.totalCount * 100)
-      };
-      if (options) update.options = options;
-      this.setData(update);
-      app.addCorrect();
-      removeError({ q: q.en, a: q.cn, type: 'sentence', unit: q.u });
+    const wasAnswered = this.data.answered;
+    let correctCount = this.data.correctCount;
+    let wrongCount = this.data.wrongCount;
+    if (wasAnswered) {
+      if (this._currentWasCorrect && !isCorrect) { correctCount--; wrongCount++; }
+      if (!this._currentWasCorrect && isCorrect) { correctCount++; wrongCount--; }
     } else {
-      const newErrors = [...this.data.errors, { q: q.cn, a: correct }];
-      const update = {
-        answered: true,
-        showFeedback: true,
-        feedbackClass: 'wrong',
-        feedbackText: `❌ 错误！正确答案是：${correct}`,
-        wrongCount: this.data.wrongCount + 1,
-        progress: Math.round((this.data.currentIndex + 1) / this.data.totalCount * 100),
-        errors: newErrors
-      };
-      if (options) update.options = options;
-      this.setData(update);
-      app.addWrong();
-      addError({ q: q.en, a: q.cn, type: 'sentence', unit: q.u });
+      if (isCorrect) correctCount++; else wrongCount++;
     }
+
+    // 缓存题目（用于回看）
+    this.cacheQuestion(q);
+
+    // 保存答题
+    const selected = options
+      ? options.find(o => o.status === 'correct' || o.status === 'wrong')
+      : null;
+    this._answers[this.data.currentIndex] = {
+      selected: selected ? selected.text : '',
+      wasCorrect: isCorrect
+    };
+    this._currentWasCorrect = isCorrect;
+
+    const update = {
+      answered: true,
+      showFeedback: true,
+      feedbackClass: isCorrect ? 'correct' : 'wrong',
+      feedbackText: isCorrect ? '✅ 正确！' : '❌ 回答错误',
+      correctCount,
+      wrongCount,
+      progress: Math.round((this.data.currentIndex + 1) / this.data.totalCount * 100)
+    };
+    if (options) update.options = options;
+    this.setData(update);
+
+    // 错题本同步
+    if (!wasAnswered) {
+      if (isCorrect) { app.addCorrect(); removeError({ q: q.en, a: q.cn, type: 'sentence', unit: q.u }); }
+      else { app.addWrong(); addError({ q: q.en, a: q.cn, type: 'sentence', unit: q.u }); }
+    } else {
+      if (!this._currentWasCorrect && isCorrect) { app.addCorrect(); app.addWrong(-1); removeError({ q: q.en, a: q.cn, type: 'sentence', unit: q.u }); }
+      if (this._currentWasCorrect && !isCorrect) { app.addWrong(); app.addCorrect(-1); addError({ q: q.en, a: q.cn, type: 'sentence', unit: q.u }); }
+      this._currentWasCorrect = isCorrect;
+      this._answers[this.data.currentIndex].wasCorrect = isCorrect;
+    }
+    this.saveInterim();
   },
 
   // 显示答案
@@ -356,8 +470,13 @@ Page({
       progress: Math.round((this.data.currentIndex + 1) / this.data.totalCount * 100),
       errors: newErrors
     });
+    // 保存到 _answers 以便回看
+    this._answers[this.data.currentIndex] = { selected: '', wasCorrect: false };
+    this._currentWasCorrect = false;
+
     app.addWrong();
     addError({ q: q.en, a: q.cn, type: 'sentence', unit: q.u });
+    this.saveInterim();
   },
 
   // 下一题（带防抖）
@@ -369,6 +488,14 @@ Page({
       placedWords: [],
       wordPool: []
     });
+    this.showQuestion();
+    this._transitioning = false;
+  },
+
+  prevSentence() {
+    if (this.data.currentIndex <= 0 || this._transitioning) return;
+    this._transitioning = true;
+    this.setData({ currentIndex: this.data.currentIndex - 1 });
     this.showQuestion();
     this._transitioning = false;
   },
@@ -397,5 +524,6 @@ Page({
   },
 
   retry() { this.startQuiz(this.data.currentUnit); },
+  backToSelect() { this.setData({ phase: 'select' }); },
   goHome() { wx.navigateBack(); }
 });

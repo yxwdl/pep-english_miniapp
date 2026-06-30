@@ -37,6 +37,22 @@ Page({
   _correct: '',
   _timer: null,
   _submitted: false,
+  _answers: [],
+  _currentWasCorrect: false,
+
+  saveInterim() {
+    const answered = this._answers.filter(a => a !== null).length;
+    const total = this.data.totalCount;
+    const pct = total > 0 ? Math.round(answered / total * 100) : 0;
+    app.saveProgress('test', this.data.currentUnit, {
+      correct: this.data.correctCount,
+      wrong: answered - this.data.correctCount,
+      answered,
+      total,
+      pct,
+      completedAt: Date.now()
+    });
+  },
 
   onLoad() {
     const units = Object.entries(UNITS).map(([id, info]) => ({
@@ -103,8 +119,9 @@ Page({
     });
 
     let pKey = UNIT_PHONICS[unit];
+    if (!pKey) pKey = 'ar'; // 兜底
     if (Array.isArray(pKey)) pKey = pKey[Math.floor(Math.random() * pKey.length)];
-    const pw = PHONICS[pKey].words;
+    const pw = PHONICS[pKey] ? PHONICS[pKey].words : PHONICS['ar'].words;
     const pwCorrect = pw[Math.floor(Math.random() * pw.length)];
     const pwWrongs = [];
     for (let k in PHONICS) {
@@ -118,6 +135,7 @@ Page({
 
     this._questions = shuffle(questions);
     const total = this._questions.length;
+    this._answers = new Array(total).fill(null);
 
     this.setData({
       phase: 'quiz', totalCount: total, currentIndex: 0,
@@ -161,47 +179,97 @@ Page({
     const typeLabels = { vocab: '单词', sentence: '句型', phonics: '语音' };
     this._correct = q.correct;
 
-    this.setData({
-      qTypeLabel: `${typeLabels[q.type] || ''}`,
-      qText: q.q,
-      options: q.options.map(o => ({ text: o.text, status: '' })),
-      answered: false, showFeedback: false,
-      feedbackClass: '', feedbackText: '',
-      progress: Math.round(this.data.currentIndex / this.data.totalCount * 100)
-    });
+    // 恢复之前作答：仅保留已答标记，清空反馈避免透露正确答案
+    const prev = this._answers[this.data.currentIndex];
+    if (prev) {
+      const options = q.options.map(o => {
+        const t = o.text || o;
+        if (t === prev.selected && prev.wasCorrect) return { text: t, status: 'correct' };
+        if (t === prev.selected && !prev.wasCorrect) return { text: t, status: 'wrong' };
+        return { text: t, status: '' };
+      });
+      this._currentWasCorrect = prev.wasCorrect;
+      this.setData({
+        qTypeLabel: `${typeLabels[q.type] || ''}`,
+        qText: q.q,
+        options,
+        answered: true,
+        showFeedback: false,
+        feedbackClass: '',
+        feedbackText: '',
+        progress: Math.round(this.data.currentIndex / this.data.totalCount * 100)
+      });
+    } else {
+      this._currentWasCorrect = false;
+      this.setData({
+        qTypeLabel: `${typeLabels[q.type] || ''}`,
+        qText: q.q,
+        options: q.options.map(o => ({ text: o.text || o, status: '' })),
+        answered: false, showFeedback: false,
+        feedbackClass: '', feedbackText: '',
+        progress: Math.round(this.data.currentIndex / this.data.totalCount * 100)
+      });
+    }
   },
 
   checkAnswer(e) {
-    if (this.data.answered) return;
     const selected = e.currentTarget.dataset.text;
     const correct = this._correct;
     const q = this._questions[this.data.currentIndex];
+    const isCorrect = selected === correct;
+    const wasAnswered = this.data.answered;
 
+    // 答错时只标红错误选项，不透露正确答案
     const options = this.data.options.map(opt => {
-      if (opt.text === selected && selected !== correct) return { ...opt, status: 'wrong' };
-      if (opt.text === correct) return { ...opt, status: 'correct' };
+      if (opt.text === selected && !isCorrect) return { ...opt, status: 'wrong' };
+      if (opt.text === correct && isCorrect) return { ...opt, status: 'correct' };
       return { ...opt, status: '' };
     });
 
-    if (selected === correct) {
-      this.setData({
-        options, answered: true, showFeedback: true,
-        feedbackClass: 'correct', feedbackText: '正确！',
-        correctCount: this.data.correctCount + 1,
-        progress: Math.round((this.data.currentIndex + 1) / this.data.totalCount * 100)
-      });
-      app.addCorrect();
+    // 如果是修改之前答过的题，先回退旧分数
+    let correctCount = this.data.correctCount;
+    if (wasAnswered) {
+      if (this._currentWasCorrect && !isCorrect) correctCount--;
+      if (!this._currentWasCorrect && isCorrect) correctCount++;
     } else {
-      const newErrors = [...this.data.errors, { q: q.q, a: correct }];
-      this.setData({
-        options, answered: true, showFeedback: true,
-        feedbackClass: 'wrong', feedbackText: `正确答案：${correct}`,
-        progress: Math.round((this.data.currentIndex + 1) / this.data.totalCount * 100),
-        errors: newErrors
-      });
-      app.addWrong();
+      if (isCorrect) correctCount++;
+    }
+
+    // 处理错题本
+    let errors = this.data.errors;
+    if (wasAnswered && this._currentWasCorrect && !isCorrect) {
+      // 之前对了，现在改错了 → 加入错题本
+      errors = [...errors, { q: q.q, a: correct }];
       addError({ q: q.q, a: correct, type: 'test', unit: this.data.currentUnit });
     }
+    if (wasAnswered && !this._currentWasCorrect && isCorrect) {
+      // 之前错了，现在改对了 → 从错题本移除
+      errors = errors.filter(e => !(e.q === q.q && e.a === correct));
+    }
+    if (!wasAnswered) {
+      if (!isCorrect) {
+        errors = [...errors, { q: q.q, a: correct }];
+        addError({ q: q.q, a: correct, type: 'test', unit: this.data.currentUnit });
+      }
+    }
+
+    // 保存本次作答
+    this._answers[this.data.currentIndex] = { selected, wasCorrect: isCorrect };
+    this._currentWasCorrect = isCorrect;
+
+    this.setData({
+      options, answered: true, showFeedback: true,
+      feedbackClass: isCorrect ? 'correct' : 'wrong',
+      feedbackText: isCorrect ? '✅ 正确！' : '❌ 回答错误',
+      correctCount,
+      errors,
+      progress: Math.round((this.data.currentIndex + 1) / this.data.totalCount * 100)
+    });
+
+    if (!wasAnswered) {
+      if (isCorrect) app.addCorrect(); else app.addWrong();
+    }
+    this.saveInterim();
   },
 
   showTestAnswer() {
@@ -214,6 +282,9 @@ Page({
       return { ...opt, status: '' };
     });
 
+    this._answers[this.data.currentIndex] = { selected: '', wasCorrect: false };
+    this._currentWasCorrect = false;
+
     const newErrors = [...this.data.errors, { q: q.q, a: correct }];
     this.setData({
       options, answered: true, showFeedback: true,
@@ -223,10 +294,17 @@ Page({
     });
     app.addWrong();
     addError({ q: q.q, a: correct, type: 'test', unit: this.data.currentUnit });
+    this.saveInterim();
   },
 
   nextTestQ() {
     this.setData({ currentIndex: this.data.currentIndex + 1 });
+    this.showQuestion();
+  },
+
+  prevTestQ() {
+    if (this.data.currentIndex <= 0) return;
+    this.setData({ currentIndex: this.data.currentIndex - 1 });
     this.showQuestion();
   },
 
@@ -258,5 +336,8 @@ Page({
   },
 
   retry() { this.startTest(this.data.currentUnit); },
-  backToSelect() { this.setData({ phase: 'select' }); }
+  backToSelect() {
+    this.stopTimer();
+    this.setData({ phase: 'select' });
+  }
 });

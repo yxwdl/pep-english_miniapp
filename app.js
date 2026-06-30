@@ -24,7 +24,10 @@ App({
     history: [],
 
     // 各单元进度 { 1: { vocab: { currentIndex: 5, correct: 3, wrong: 2 }, sentence: {...} } }
-    progress: {}
+    progress: {},
+
+    // TabBar 页面导航桥接（switchTab 不支持 URL 参数，通过此字段传递）
+    pendingNav: null
   },
 
   onLaunch() {
@@ -83,7 +86,7 @@ App({
       ...record,
       date: this.getToday()
     });
-    // 只保留最近90天
+    // 上限 500 条，超出则保留最近 300 条
     if (this.globalData.history.length > 500) {
       this.globalData.history = this.globalData.history.slice(-300);
     }
@@ -99,20 +102,6 @@ App({
     this.saveData();
   },
 
-  // 获取单元进度
-  getProgress(module, unit) {
-    const up = this.globalData.progress[unit];
-    return up ? up[module] || null : null;
-  },
-
-  // 清除单元进度
-  clearProgress(module, unit) {
-    if (this.globalData.progress[unit]) {
-      delete this.globalData.progress[unit][module];
-      this.saveData();
-    }
-  },
-
   // 重置所有数据
   resetAll() {
     // 先停止计时器，防止重置后被自动恢复
@@ -123,10 +112,10 @@ App({
     this.globalData.stats = { correct: 0, wrong: 0, time: 0 };
     this.globalData.history = [];
     this.globalData.progress = {};
-    wx.removeStorageSync('eng_stats');
-    wx.removeStorageSync('eng_history');
-    wx.removeStorageSync('eng_progress');
-    wx.removeStorageSync('eng_errors');
+    try { wx.removeStorageSync('eng_stats'); } catch (e) {}
+    try { wx.removeStorageSync('eng_history'); } catch (e) {}
+    try { wx.removeStorageSync('eng_progress'); } catch (e) {}
+    try { wx.removeStorageSync('eng_errors'); } catch (e) {}
   },
 
   getToday() {

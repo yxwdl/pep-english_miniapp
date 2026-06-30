@@ -7,12 +7,12 @@
       <view class="section-title">📝 单词闯关</view>
       <view class="section-sub">选择一个单元开始练习</view>
       <view class="grid-2">
-        <button wx:for="{{units}}" wx:key="id"
-                class="btn btn-primary unit-btn"
+        <view wx:for="{{units}}" wx:key="id"
+                class="unit-btn"
                 bindtap="selectUnit" data-unit="{{item.id}}">
-          Unit {{item.id}}
+          <text class="unit-num">Unit {{item.id}}</text>
           <text class="unit-sub">{{item.name}}</text>
-        </button>
+        </view>
       </view>
     </view>
   </view>
@@ -21,11 +21,14 @@
   <view wx:if="{{phase === 'quiz'}}">
     <view class="card">
       <view class="quiz-header">
+        <view class="quiz-top-row">
+          <view class="quiz-back" catchtap="backToSelect">✕ 退出</view>
+          <text class="quiz-score">✅{{correctCount}} ❌{{wrongCount}}</text>
+        </view>
         <text class="quiz-title">Unit {{currentUnit}}: {{unitName}}</text>
         <text class="quiz-mode">{{modeLabel}}</text>
       </view>
 
-      <!-- 进度条 -->
       <view class="progress-bar">
         <view class="progress-fill" style="width:{{progress}}%"></view>
       </view>
@@ -47,7 +50,7 @@
 
       <!-- 拼写题 -->
       <view wx:if="{{questionType === 'spell'}}" class="question-box">
-        <view class="q-label">✏️ 请输入对应的{{spellDirection}}文：</view>
+        <view class="q-label">{{qLabel}}</view>
         <view class="q-text spell-prompt">{{spellPrompt}}</view>
         <view class="spell-area">
           <input class="input-box spell-input"
@@ -57,6 +60,9 @@
                  focus="{{spellFocus}}"
                  bindconfirm="checkSpell"/>
         </view>
+        <view class="action-row" wx:if="{{!answered}}">
+          <button class="btn btn-primary" bindtap="checkSpell">✅ 提交答案</button>
+        </view>
       </view>
 
       <!-- 反馈 -->
@@ -64,8 +70,9 @@
         {{feedbackText}}
       </view>
 
-      <!-- 操作按钮 -->
+      <!-- 按钮 -->
       <view class="action-row">
+        <button wx:if="{{currentIndex > 0}}" class="btn btn-outline btn-small" bindtap="prevQuestion">← 上一题</button>
         <button wx:if="{{!answered}}" class="btn btn-outline btn-small" bindtap="showAnswer">💡 显示答案</button>
         <button wx:if="{{answered}}" class="btn btn-primary" bindtap="nextQuestion">下一题 →</button>
       </view>

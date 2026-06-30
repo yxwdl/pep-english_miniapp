@@ -284,12 +284,10 @@ function getDistractors(correct, pool, keyFn, count = 3) {
 module.exports = {
   UNITS,
   VOCAB,
-  NUMBERS,
   SENTENCES,
   PHONICS,
   UNIT_PHONICS,
   shuffle,
   pickRandom,
-  getUnitVocab,
-  getDistractors
+  getUnitVocab
 };
