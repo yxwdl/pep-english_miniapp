@@ -1,0 +1,43 @@
+.section-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #5b3cc4;
+  text-align: center;
+  margin-bottom: 16rpx;
+}
+.summary {
+  text-align: center;
+  color: #888;
+  font-size: 26rpx;
+  margin-bottom: 16rpx;
+}
+.sub-text {
+  display: block;
+  color: #888;
+  font-size: 26rpx;
+  margin-top: 10rpx;
+}
+
+.group-title {
+  font-size: 30rpx;
+  color: #5b3cc4;
+  font-weight: bold;
+  margin-bottom: 16rpx;
+}
+
+.error-body {
+  flex: 1;
+}
+.error-q, .error-a {
+  font-size: 26rpx;
+  margin-bottom: 6rpx;
+  line-height: 1.5;
+}
+.error-label {
+  color: #888;
+}
+.error-meta {
+  color: #999;
+  font-size: 22rpx;
+  margin-top: 8rpx;
+}

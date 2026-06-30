@@ -1,0 +1,74 @@
+<!-- 主菜单 -->
+<view class="header">
+  <text class="header-title">🎓 PEP四年级下册 英语学习助手</text>
+  <text class="header-sub">2026春 · 6个单元完整覆盖</text>
+  <view class="stats">
+    <view class="stat">
+      <text class="num">{{stats.correct}}</text>
+      <text class="label">✅ 总正确</text>
+    </view>
+    <view class="stat">
+      <text class="num">{{stats.wrong}}</text>
+      <text class="label">❌ 总错误</text>
+    </view>
+    <view class="stat">
+      <text class="num">{{errorCount}}</text>
+      <text class="label">📝 错题本</text>
+    </view>
+    <view class="stat">
+      <text class="num">{{studyMinutes}}</text>
+      <text class="label">⏱ 分钟</text>
+    </view>
+  </view>
+</view>
+
+<view class="container">
+  <!-- 学习模块 -->
+  <view class="section-title">📚 选择学习模块</view>
+
+  <view class="reset-row">
+    <button class="btn btn-outline btn-small" bindtap="resetAll">🔄 重置进度</button>
+  </view>
+
+  <view class="grid-3">
+    <view class="menu-card" bindtap="goVocab">
+      <text class="menu-icon">📝</text>
+      <text class="menu-title">单词闯关</text>
+      <text class="menu-desc">英汉互译+拼写</text>
+    </view>
+    <view class="menu-card" bindtap="goSentence">
+      <text class="menu-icon">💬</text>
+      <text class="menu-title">句型练习</text>
+      <text class="menu-desc">填空+连词成句</text>
+    </view>
+    <view class="menu-card" bindtap="goTest">
+      <text class="menu-icon">📋</text>
+      <text class="menu-title">单元测试</text>
+      <text class="menu-desc">综合检测打分</text>
+    </view>
+    <view class="menu-card" bindtap="goErrorBook">
+      <text class="menu-icon">📕</text>
+      <text class="menu-title">错题本</text>
+      <text class="menu-desc">复习薄弱点</text>
+    </view>
+    <view class="menu-card" bindtap="goExam">
+      <text class="menu-icon">🏆</text>
+      <text class="menu-title">模拟考试</text>
+      <text class="menu-desc">全册随机出题</text>
+    </view>
+    <view class="menu-card" bindtap="goPhonics">
+      <text class="menu-icon">🔊</text>
+      <text class="menu-title">语音专项</text>
+      <text class="menu-desc">7个发音组合</text>
+    </view>
+  </view>
+
+  <!-- 快速进入单元 -->
+  <view class="section-title" style="margin-top:24rpx">📘 快速进入单元</view>
+  <view class="grid-3">
+    <view class="unit-card" wx:for="{{units}}" wx:key="id" bindtap="goUnitVocab" data-unit="{{item.id}}">
+      <text class="title">Unit {{item.id}}</text>
+      <text class="desc">{{item.name}}</text>
+    </view>
+  </view>
+</view>

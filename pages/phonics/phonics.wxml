@@ -1,0 +1,65 @@
+<!-- 语音专项 -->
+<view class="container">
+
+  <!-- 主选择页 -->
+  <view wx:if="{{phase === 'select'}}" class="card">
+    <view class="section-title">🔊 语音专项练习</view>
+    <view class="section-sub">7个发音组合：ar · er · or · ir · ur · air · ear</view>
+
+    <view class="grid-2">
+      <button wx:for="{{phonicsList}}" wx:key="key"
+              class="btn btn-outline phonics-btn"
+              bindtap="startSingle" data-key="{{item.key}}">
+        <text class="phonics-key">{{item.key}}</text>
+        <text class="phonics-sound">{{item.sound}}</text>
+      </button>
+    </view>
+
+    <view class="all-btn-row">
+      <button class="btn btn-primary" bindtap="startAll">🔀 全部混合练习</button>
+    </view>
+  </view>
+
+  <!-- 练习中 -->
+  <view wx:if="{{phase === 'quiz'}}" class="card">
+    <view class="quiz-header">
+      <text class="quiz-title">{{quizTitle}}</text>
+    </view>
+
+    <!-- 只在答题阶段显示进度 -->
+    <view wx:if="{{currentIndex < totalCount}}" class="progress-text">
+      第 {{currentIndex + 1}}/{{totalCount}} 题
+    </view>
+
+    <view wx:if="{{currentIndex < totalCount}}" class="question-box">
+      <view class="q-text">{{qText}}</view>
+      <view class="options">
+        <view wx:for="{{options}}" wx:key="text"
+              class="option {{item.status}}"
+              bindtap="checkAnswer"
+              data-text="{{item.text}}">
+          {{item.text}}
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{showFeedback}}" class="feedback {{feedbackClass}}">
+      {{feedbackText}}
+    </view>
+
+    <view class="action-row">
+      <button wx:if="{{!answered && currentIndex < totalCount}}" class="btn btn-outline btn-small" bindtap="showPhonicsAnswer">💡 显示答案</button>
+      <button wx:if="{{answered && currentIndex < totalCount}}" class="btn btn-primary" bindtap="nextPhonicsQ">下一题 →</button>
+    </view>
+
+    <!-- 完成 -->
+    <view wx:if="{{currentIndex >= totalCount && totalCount > 0}}" class="congrats">
+      <view class="big">{{pct >= 80 ? '🎉' : '📚'}}</view>
+      <text class="title">语音练习完成！</text>
+      <view class="score-display">{{correctCount}}/{{totalCount}} ({{pct}}%)</view>
+      <button class="btn btn-primary" bindtap="retry">🔄 重新练习</button>
+      <button class="btn btn-outline" bindtap="backToSelect">🔊 选择发音</button>
+    </view>
+  </view>
+
+</view>

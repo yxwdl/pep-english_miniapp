@@ -1,0 +1,100 @@
+<!-- 模拟考试 -->
+<view class="container">
+
+  <!-- 开始页 -->
+  <view wx:if="{{phase === 'ready'}}" class="card">
+    <view class="congrats">
+      <view class="big">🏆</view>
+      <text class="title">模拟考试</text>
+      <text class="sub-text">从全部6个单元随机抽取题目</text>
+      <text class="sub-text">共20题 · 限时10分钟</text>
+      <text class="warning-text">⚠ 超时将自动交卷</text>
+      <button class="btn btn-primary exam-start-btn" bindtap="startExam">开始考试！</button>
+    </view>
+  </view>
+
+  <!-- 考试中 -->
+  <view wx:if="{{phase === 'quiz'}}">
+    <view class="card">
+      <view class="quiz-header">
+        <text class="quiz-title">🏆 模拟考试进行中</text>
+      </view>
+
+      <view class="timer {{timeWarning ? 'warning' : ''}}">⏱ {{timeDisplay}}</view>
+
+      <view class="progress-bar">
+        <view class="progress-fill" style="width:{{progress}}%"></view>
+      </view>
+      <view class="progress-text">第 {{currentIndex + 1}}/{{totalCount}} 题</view>
+
+      <view class="question-box">
+        <view class="q-type">{{qTypeLabel}}</view>
+        <view class="q-text">{{qText}}</view>
+        <view class="options">
+          <view wx:for="{{options}}" wx:key="text"
+                class="option {{item.status}}"
+                bindtap="checkAnswer"
+                data-text="{{item.text}}">
+            {{item.text}}
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{showFeedback}}" class="feedback {{feedbackClass}}">
+        {{feedbackText}}
+      </view>
+
+      <view class="action-row">
+        <button wx:if="{{answered}}" class="btn btn-primary" bindtap="nextQuestion">下一题 →</button>
+      </view>
+
+      <button class="btn btn-danger submit-btn" bindtap="submitExam">📩 提前交卷</button>
+    </view>
+  </view>
+
+  <!-- 结果 -->
+  <view wx:if="{{phase === 'result'}}" class="card">
+    <view class="congrats">
+      <view class="big">{{pct >= 90 ? '🏆' : (pct >= 70 ? '🎉' : '📚')}}</view>
+      <text class="title">考试结束！</text>
+      <view class="score-display">{{correctCount}}/{{totalCount}} ({{pct}}%)</view>
+      <text class="grade-label">等级：{{grade}}</text>
+      <text class="time-label">用时：{{timeUsed}}</text>
+
+      <view class="result-table">
+        <view class="table-row table-header">
+          <text class="table-cell">等级</text>
+          <text class="table-cell">分数</text>
+          <text class="table-cell">评价</text>
+        </view>
+        <view class="table-row {{gradeLetter === 'A' ? 'highlight' : ''}}">
+          <text class="table-cell">A</text>
+          <text class="table-cell">90-100</text>
+          <text class="table-cell">优秀</text>
+        </view>
+        <view class="table-row {{gradeLetter === 'B' ? 'highlight' : ''}}">
+          <text class="table-cell">B</text>
+          <text class="table-cell">70-89</text>
+          <text class="table-cell">良好</text>
+        </view>
+        <view class="table-row {{gradeLetter === 'C' ? 'highlight' : ''}}">
+          <text class="table-cell">C</text>
+          <text class="table-cell">50-69</text>
+          <text class="table-cell">需加强</text>
+        </view>
+        <view class="table-row {{gradeLetter === 'D' ? 'highlight' : ''}}">
+          <text class="table-cell">D</text>
+          <text class="table-cell">0-49</text>
+          <text class="table-cell">需重学</text>
+        </view>
+      </view>
+
+      <text wx:if="{{pct < 70}}" class="advice-text">💡 建议：重点复习错题本中的题目！</text>
+
+      <button class="btn btn-primary" bindtap="retry">🔄 重新考试</button>
+      <button class="btn btn-outline" bindtap="goHome">🏠 返回主页</button>
+      <button wx:if="{{pct < 70}}" class="btn btn-warning" bindtap="goErrorBook">📕 复习错题</button>
+    </view>
+  </view>
+
+</view>

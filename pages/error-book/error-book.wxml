@@ -1,0 +1,45 @@
+<!-- 错题本 -->
+<view class="container">
+
+  <!-- 空状态 -->
+  <view wx:if="{{errors.length === 0}}" class="card">
+    <view class="congrats">
+      <view class="big">🎉</view>
+      <text class="title">错题本为空！</text>
+      <text class="sub-text">你太厉害了，没有错题！</text>
+    </view>
+  </view>
+
+  <!-- 有错题 -->
+  <view wx:else>
+    <view class="card">
+      <view class="section-title">📕 错题本</view>
+      <view class="summary">
+        <text>共 {{errors.length}} 道错题</text>
+      </view>
+      <view class="action-row">
+        <button class="btn btn-primary btn-small" bindtap="redoAll">🔄 重做全部</button>
+        <button class="btn btn-danger btn-small" bindtap="clearAll">🗑 清空错题本</button>
+      </view>
+    </view>
+
+    <!-- 按单元分组 -->
+    <view wx:for="{{groupedErrors}}" wx:key="unit" class="card">
+      <view class="group-title">📘 Unit {{item.unit}}: {{item.unitName}} ({{item.list.length}}题)</view>
+
+      <view wx:for="{{item.list}}" wx:for-item="err" wx:for-index="ei" wx:key="ei" class="error-item">
+        <view class="error-body">
+          <view class="error-q"><text class="error-label">题目：</text>{{err.q}}</view>
+          <view class="error-a"><text class="error-label">正确答案：</text><text class="correct-answer">{{err.a}}</text></view>
+          <view class="error-meta">
+            <text>类型：{{err.type || '未知'}} | 错误次数：{{err.count || 1}}</text>
+          </view>
+        </view>
+        <view class="error-actions">
+          <button class="btn btn-outline btn-small" bindtap="deleteOne" data-index="{{err._globalIndex}}">🗑 删除</button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+</view>

@@ -1,0 +1,111 @@
+<!-- 单元测试 -->
+<view class="container">
+
+  <!-- 选择单元 -->
+  <view wx:if="{{phase === 'select'}}">
+    <view class="card">
+      <view class="section-title">📋 单元测试</view>
+      <view class="section-sub">综合检测 · 限时10分钟</view>
+      <view class="grid-2">
+        <button wx:for="{{units}}" wx:key="id"
+                class="btn btn-outline unit-btn"
+                bindtap="selectUnit" data-unit="{{item.id}}">
+          Unit {{item.id}}
+          <text class="unit-sub">{{item.name}}</text>
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 测试中 -->
+  <view wx:if="{{phase === 'quiz'}}">
+    <view class="card">
+      <view class="quiz-header">
+        <text class="quiz-title">Unit {{currentUnit}}: {{unitName}}</text>
+        <text class="quiz-mode">共 {{totalCount}} 题</text>
+      </view>
+
+      <!-- 倒计时 -->
+      <view class="timer {{timeWarning ? 'warning' : ''}}">⏱ {{timeDisplay}}</view>
+
+      <view class="progress-bar">
+        <view class="progress-fill" style="width:{{progress}}%"></view>
+      </view>
+      <view class="progress-text">第 {{currentIndex + 1}}/{{totalCount}} 题</view>
+
+      <!-- 题目 -->
+      <view class="question-box">
+        <view class="q-type">{{qTypeLabel}}</view>
+        <view class="q-text">{{qText}}</view>
+        <view class="options">
+          <view wx:for="{{options}}" wx:key="text"
+                class="option {{item.status}}"
+                bindtap="checkAnswer"
+                data-text="{{item.text}}">
+            {{item.text}}
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{showFeedback}}" class="feedback {{feedbackClass}}">
+        {{feedbackText}}
+      </view>
+
+      <view class="action-row">
+        <button wx:if="{{!answered}}" class="btn btn-outline btn-small" bindtap="showTestAnswer">💡 显示答案</button>
+        <button wx:if="{{answered}}" class="btn btn-primary" bindtap="nextTestQ">下一题 →</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 测试结果 -->
+  <view wx:if="{{phase === 'result'}}" class="card">
+    <view class="congrats">
+      <view class="big">{{pct >= 60 ? '🎉' : '📚'}}</view>
+      <text class="title">测试完成！</text>
+      <view class="score-display">{{correctCount}}/{{totalCount}} ({{pct}}%)</view>
+      <text class="grade-label">你的等级：{{grade}}</text>
+      <text class="time-label">用时：{{timeDisplay}}</text>
+
+      <view class="result-table">
+        <view class="table-row table-header">
+          <text class="table-cell">等级</text>
+          <text class="table-cell">分数</text>
+          <text class="table-cell">评价</text>
+        </view>
+        <view class="table-row {{grade === 'A' ? 'highlight' : ''}}">
+          <text class="table-cell">A</text>
+          <text class="table-cell">90-100%</text>
+          <text class="table-cell">优秀 🏆</text>
+        </view>
+        <view class="table-row {{grade === 'B' ? 'highlight' : ''}}">
+          <text class="table-cell">B</text>
+          <text class="table-cell">70-89%</text>
+          <text class="table-cell">良好 👍</text>
+        </view>
+        <view class="table-row {{grade === 'C' ? 'highlight' : ''}}">
+          <text class="table-cell">C</text>
+          <text class="table-cell">50-69%</text>
+          <text class="table-cell">需加强 📖</text>
+        </view>
+        <view class="table-row {{grade === 'D' ? 'highlight' : ''}}">
+          <text class="table-cell">D</text>
+          <text class="table-cell">0-49%</text>
+          <text class="table-cell">需重学 🔄</text>
+        </view>
+      </view>
+
+      <button class="btn btn-primary" bindtap="retry">🔄 重新测试</button>
+      <button class="btn btn-outline" bindtap="backToSelect">📋 选择单元</button>
+    </view>
+
+    <view wx:if="{{errors.length > 0}}" class="error-section">
+      <view class="error-title">📝 错题回顾 ({{errors.length}}题)：</view>
+      <view wx:for="{{errors}}" wx:key="index" class="error-item">
+        <text>【{{index + 1}}】{{item.q}} → </text>
+        <text class="correct-answer">{{item.a}}</text>
+      </view>
+    </view>
+  </view>
+
+</view>

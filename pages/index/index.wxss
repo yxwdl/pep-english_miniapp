@@ -1,0 +1,64 @@
+/* 主菜单样式 */
+.header {
+  background: #fff;
+  padding: 30rpx 24rpx;
+  text-align: center;
+  box-shadow: 0 4rpx 16rpx rgba(0,0,0,0.08);
+  margin-bottom: 8rpx;
+}
+.header-title {
+  font-size: 40rpx;
+  font-weight: bold;
+  color: #5b3cc4;
+  display: block;
+}
+.header-sub {
+  font-size: 22rpx;
+  color: #888;
+  margin-top: 8rpx;
+  display: block;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #5b3cc4;
+  margin: 20rpx 0 16rpx;
+  text-align: center;
+}
+
+.reset-row {
+  text-align: center;
+  margin-bottom: 20rpx;
+}
+
+/* 模块卡片 */
+.menu-card {
+  background: #fff;
+  border-radius: 24rpx;
+  padding: 28rpx 16rpx;
+  text-align: center;
+  box-shadow: 0 4rpx 14rpx rgba(0,0,0,0.06);
+  transition: 0.2s;
+}
+.menu-card:active {
+  transform: translateY(-4rpx);
+  box-shadow: 0 8rpx 24rpx rgba(0,0,0,0.12);
+}
+.menu-icon {
+  font-size: 56rpx;
+  display: block;
+  margin-bottom: 10rpx;
+}
+.menu-title {
+  font-size: 26rpx;
+  font-weight: bold;
+  color: #333;
+  display: block;
+}
+.menu-desc {
+  font-size: 20rpx;
+  color: #999;
+  margin-top: 6rpx;
+  display: block;
+}

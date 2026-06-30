@@ -1,0 +1,74 @@
+.sub-text {
+  display: block;
+  color: #888;
+  font-size: 26rpx;
+  margin: 6rpx 0;
+}
+.warning-text {
+  display: block;
+  color: #f45c43;
+  font-size: 24rpx;
+  margin: 12rpx 0;
+}
+.exam-start-btn {
+  font-size: 36rpx;
+  padding: 28rpx 72rpx;
+  margin-top: 24rpx;
+}
+
+.quiz-header {
+  text-align: center;
+  margin-bottom: 12rpx;
+}
+.quiz-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #5b3cc4;
+  display: block;
+}
+.progress-text {
+  text-align: center;
+  color: #888;
+  font-size: 24rpx;
+  margin-bottom: 12rpx;
+}
+
+.q-type {
+  font-size: 22rpx;
+  color: #999;
+  margin-bottom: 8rpx;
+}
+.q-text {
+  font-size: 34rpx;
+  color: #5b3cc4;
+  text-align: center;
+  padding: 16rpx;
+  font-weight: bold;
+  line-height: 1.5;
+}
+
+.submit-btn {
+  display: block;
+  margin: 16rpx auto;
+}
+
+/* 结果 */
+.grade-label {
+  display: block;
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #5b3cc4;
+  margin-top: 12rpx;
+}
+.time-label {
+  display: block;
+  color: #888;
+  font-size: 26rpx;
+  margin: 8rpx 0;
+}
+.advice-text {
+  display: block;
+  color: #f45c43;
+  font-size: 24rpx;
+  margin: 16rpx 0;
+}

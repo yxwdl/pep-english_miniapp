@@ -1,0 +1,100 @@
+<!-- 单词闯关 -->
+<view class="container">
+
+  <!-- 阶段1：选择单元 -->
+  <view wx:if="{{phase === 'select'}}">
+    <view class="card">
+      <view class="section-title">📝 单词闯关</view>
+      <view class="section-sub">选择一个单元开始练习</view>
+      <view class="grid-2">
+        <button wx:for="{{units}}" wx:key="id"
+                class="btn btn-primary unit-btn"
+                bindtap="selectUnit" data-unit="{{item.id}}">
+          Unit {{item.id}}
+          <text class="unit-sub">{{item.name}}</text>
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 阶段2：答题中 -->
+  <view wx:if="{{phase === 'quiz'}}">
+    <view class="card">
+      <view class="quiz-header">
+        <text class="quiz-title">Unit {{currentUnit}}: {{unitName}}</text>
+        <text class="quiz-mode">{{modeLabel}}</text>
+      </view>
+
+      <!-- 进度条 -->
+      <view class="progress-bar">
+        <view class="progress-fill" style="width:{{progress}}%"></view>
+      </view>
+      <view class="progress-text">第 {{currentIndex + 1}}/{{totalCount}} 题</view>
+
+      <!-- 选择题 -->
+      <view wx:if="{{questionType === 'choice'}}" class="question-box">
+        <view class="q-label">{{qLabel}}</view>
+        <view class="q-text">{{qText}}</view>
+        <view class="options">
+          <view wx:for="{{options}}" wx:key="text"
+                class="option {{item.status}}"
+                bindtap="checkChoice"
+                data-text="{{item.text}}">
+            {{item.text}}
+          </view>
+        </view>
+      </view>
+
+      <!-- 拼写题 -->
+      <view wx:if="{{questionType === 'spell'}}" class="question-box">
+        <view class="q-label">✏️ 请输入对应的{{spellDirection}}文：</view>
+        <view class="q-text spell-prompt">{{spellPrompt}}</view>
+        <view class="spell-area">
+          <input class="input-box spell-input"
+                 placeholder="{{spellPlaceholder}}"
+                 value="{{spellInput}}"
+                 bindinput="onSpellInput"
+                 focus="{{spellFocus}}"
+                 bindconfirm="checkSpell"/>
+        </view>
+      </view>
+
+      <!-- 反馈 -->
+      <view wx:if="{{showFeedback}}" class="feedback {{feedbackClass}}">
+        {{feedbackText}}
+      </view>
+
+      <!-- 操作按钮 -->
+      <view class="action-row">
+        <button wx:if="{{!answered}}" class="btn btn-outline btn-small" bindtap="showAnswer">💡 显示答案</button>
+        <button wx:if="{{answered}}" class="btn btn-primary" bindtap="nextQuestion">下一题 →</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 阶段3：完成 -->
+  <view wx:if="{{phase === 'result'}}" class="card">
+    <view class="congrats">
+      <view class="big">{{pct >= 80 ? '🎉' : '📚'}}</view>
+      <text class="title">{{pct >= 80 ? '恭喜过关！' : '继续加油！'}}</text>
+      <view class="stars">{{stars}}</view>
+      <view class="score-display">{{correctCount}}/{{totalCount}} ({{pct}}%)</view>
+      <text class="result-hint">{{pct >= 80 ? '✅ 已解锁下一难度' : '❌ 正确率不足80%，请重新挑战'}}</text>
+
+      <button class="btn btn-primary" bindtap="retry">🔄 重新挑战</button>
+      <button wx:if="{{pct >= 80 && currentUnit < 6}}" class="btn btn-success" bindtap="goNextUnit">▶ Unit {{currentUnit + 1}}</button>
+      <button class="btn btn-outline" bindtap="goHome">🏠 返回主页</button>
+    </view>
+
+    <!-- 错题回顾 -->
+    <view wx:if="{{errors.length > 0}}" class="error-section">
+      <view class="error-title">📝 错题回顾 ({{errors.length}}题)：</view>
+      <view wx:for="{{errors}}" wx:key="index" class="error-item">
+        <text>【{{index + 1}}】</text>
+        <text>{{item.q}} → </text>
+        <text class="correct-answer">{{item.a}}</text>
+      </view>
+    </view>
+  </view>
+
+</view>

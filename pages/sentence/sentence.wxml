@@ -1,0 +1,121 @@
+<!-- 句型练习 -->
+<view class="container">
+
+  <!-- 选择单元 -->
+  <view wx:if="{{phase === 'select'}}">
+    <view class="card">
+      <view class="section-title">💬 句型练习</view>
+      <view class="section-sub">选词填空 · 英汉互译 · 连词成句</view>
+      <view class="grid-2">
+        <button wx:for="{{units}}" wx:key="id"
+                class="btn btn-outline unit-btn"
+                bindtap="selectUnit" data-unit="{{item.id}}">
+          Unit {{item.id}}
+          <text class="unit-sub">{{item.name}}</text>
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 答题中 -->
+  <view wx:if="{{phase === 'quiz'}}">
+    <view class="card">
+      <view class="quiz-header">
+        <text class="quiz-title">Unit {{currentUnit}}</text>
+        <text class="quiz-mode">{{modeLabel}}</text>
+      </view>
+
+      <view class="progress-bar">
+        <view class="progress-fill" style="width:{{progress}}%"></view>
+      </view>
+      <view class="progress-text">第 {{currentIndex + 1}}/{{totalCount}} 题</view>
+
+      <!-- 选词填空 -->
+      <view wx:if="{{questionType === 'fill'}}" class="question-box">
+        <view class="q-label">选择正确的单词填入空白处：</view>
+        <view class="q-text fill-text">{{fillText}}</view>
+        <view class="q-hint">中文提示：{{qHint}}</view>
+        <view class="options">
+          <view wx:for="{{options}}" wx:key="text"
+                class="option {{item.status}}"
+                bindtap="checkFill"
+                data-text="{{item.text}}">
+            {{item.text}}
+          </view>
+        </view>
+      </view>
+
+      <!-- 英汉匹配 -->
+      <view wx:if="{{questionType === 'match'}}" class="question-box">
+        <view class="q-label">{{matchLabel}}</view>
+        <view class="q-text">{{qText}}</view>
+        <view class="options match-options">
+          <view wx:for="{{options}}" wx:key="text"
+                class="option {{item.status}}"
+                bindtap="checkMatch"
+                data-text="{{item.text}}">
+            {{item.text}}
+          </view>
+        </view>
+      </view>
+
+      <!-- 连词成句 -->
+      <view wx:if="{{questionType === 'order'}}" class="question-box">
+        <view class="q-label">点击单词按正确顺序排列成句：</view>
+        <view class="q-hint">中文提示：{{qHint}}</view>
+
+        <!-- 答案区 -->
+        <view class="answer-zone">
+          <view wx:for="{{placedWords}}" wx:key="index"
+                class="word-chip placed" bindtap="removeWord" data-index="{{index}}">
+            {{item.word}}
+          </view>
+          <text wx:if="{{placedWords.length === 0}}" class="placeholder-text">点击下方单词排列</text>
+        </view>
+
+        <!-- 单词池 -->
+        <view class="word-chips">
+          <view wx:for="{{wordPool}}" wx:key="index"
+                class="word-chip {{item.used ? 'selected' : ''}}"
+                bindtap="pickWord" data-index="{{index}}">
+            {{item.word}}
+          </view>
+        </view>
+
+        <!-- 提交按钮 -->
+        <view class="action-row" wx:if="{{!answered}}">
+          <button class="btn btn-primary" bindtap="submitOrder" disabled="{{placedWords.length === 0}}">确认提交</button>
+        </view>
+      </view>
+
+      <!-- 反馈 -->
+      <view wx:if="{{showFeedback}}" class="feedback {{feedbackClass}}">
+        {{feedbackText}}
+      </view>
+
+      <view class="action-row">
+        <button wx:if="{{!answered}}" class="btn btn-outline btn-small" bindtap="showSentAnswer">显示答案</button>
+        <button wx:if="{{answered}}" class="btn btn-primary" bindtap="nextSentence">下一题 →</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 完成 -->
+  <view wx:if="{{phase === 'result'}}" class="card">
+    <view class="congrats">
+      <view class="big">{{pct >= 80 ? '🎉' : '📚'}}</view>
+      <text class="title">{{pct >= 80 ? '表现出色！' : '继续努力！'}}</text>
+      <view class="score-display">{{correctCount}}/{{totalCount}} ({{pct}}%)</view>
+      <button class="btn btn-primary" bindtap="retry">重新练习</button>
+      <button class="btn btn-outline" bindtap="goHome">返回主页</button>
+    </view>
+    <view wx:if="{{errors.length > 0}}" class="error-section">
+      <view class="error-title">错题回顾 ({{errors.length}}题)：</view>
+      <view wx:for="{{errors}}" wx:key="index" class="error-item">
+        <text>【{{index + 1}}】{{item.q}} → </text>
+        <text class="correct-answer">{{item.a}}</text>
+      </view>
+    </view>
+  </view>
+
+</view>
